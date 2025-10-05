@@ -1,0 +1,120 @@
+' Paste this code into a standard module in the VBA editor (Alt + F11, Insert > Module)
+
+Function DigitToText(ByVal Digit As Integer) As String
+    Select Case Digit
+        Case 0: DigitToText = "Zero"
+        Case 1: DigitToText = "One"
+        Case 2: DigitToText = "Two"
+        Case 3: DigitToText = "Three"
+        Case 4: DigitToText = "Four"
+        Case 5: DigitToText = "Five"
+        Case 6: DigitToText = "Six"
+        Case 7: DigitToText = "Seven"
+        Case 8: DigitToText = "Eight"
+        Case 9: DigitToText = "Nine"
+    End Select
+End Function
+
+Function TeensToText(ByVal Teen As Integer) As String
+    Select Case Teen
+        Case 10: TeensToText = "Ten"
+        Case 11: TeensToText = "Eleven"
+        Case 12: TeensToText = "Twelve"
+        Case 13: TeensToText = "Thirteen"
+        Case 14: TeensToText = "Fourteen"
+        Case 15: TeensToText = "Fifteen"
+        Case 16: TeensToText = "Sixteen"
+        Case 17: TeensToText = "Seventeen"
+        Case 18: TeensToText = "Eighteen"
+        Case 19: TeensToText = "Nineteen"
+    End Select
+End Function
+
+Function TensToText(ByVal Ten As Integer) As String
+    Select Case Ten
+        Case 2: TensToText = "Twenty"
+        Case 3: TensToText = "Thirty"
+        Case 4: TensToText = "Forty"
+        Case 5: TensToText = "Fifty"
+        Case 6: TensToText = "Sixty"
+        Case 7: TensToText = "Seventy"
+        Case 8: TensToText = "Eighty"
+        Case 9: TensToText = "Ninety"
+    End Select
+End Function
+
+Function ConvertHundred(ByVal Num As Long) As String
+    If Num = 0 Then Exit Function
+    Dim Hundred As Integer: Hundred = Num \ 100
+    Dim Ten As Integer: Ten = (Num Mod 100) \ 10
+    Dim Unit As Integer: Unit = Num Mod 10
+    Dim Temp As String
+    If Hundred > 0 Then Temp = DigitToText(Hundred) & " Hundred"
+    If Ten = 1 Then
+        If Temp <> "" Then Temp = Temp & " "
+        Temp = Temp & TeensToText(10 + Unit)
+    Else
+        If Ten > 1 Then
+            If Temp <> "" Then Temp = Temp & " "
+            Temp = Temp & TensToText(Ten)
+        End If
+        If Unit > 0 Then
+            If Temp <> "" Then Temp = Temp & " "
+            Temp = Temp & DigitToText(Unit)
+        End If
+    End If
+    ConvertHundred = Temp
+End Function
+
+Function ConvertToText(ByVal Num As Long) As String
+    If Num = 0 Then
+        ConvertToText = "Zero"
+        Exit Function
+    End If
+    Dim Billion As Long: Billion = Num \ 1000000000
+    Num = Num Mod 1000000000
+    Dim Million As Long: Million = Num \ 1000000
+    Num = Num Mod 1000000
+    Dim Thousand As Long: Thousand = Num \ 1000
+    Num = Num Mod 1000
+    Dim Hundred As Long: Hundred = Num
+    Dim Temp As String
+    If Billion > 0 Then Temp = ConvertHundred(Billion) & " Billion"
+    If Million > 0 Then
+        If Temp <> "" Then Temp = Temp & " "
+        Temp = Temp & ConvertHundred(Million) & " Million"
+    End If
+    If Thousand > 0 Then
+        If Temp <> "" Then Temp = Temp & " "
+        Temp = Temp & ConvertHundred(Thousand) & " Thousand"
+    End If
+    If Hundred > 0 Then
+        If Temp <> "" Then Temp = Temp & " "
+        Temp = Temp & ConvertHundred(Hundred)
+    End If
+    ConvertToText = Temp
+End Function
+
+Public Function NumberToWords(ByVal Num As Variant) As String
+    If Not IsNumeric(Num) Then Exit Function
+    Dim Whole As Long: Whole = Int(Num)
+    Dim Fractional As Long: Fractional = Round((Num - Whole) * 100, 0)
+    Dim WholeWord As String: WholeWord = ConvertToText(Whole)
+    Dim DecWord As String
+    If Fractional > 0 Then
+        Dim DecTen As Integer: DecTen = Fractional \ 10
+        Dim DecUnit As Integer: DecUnit = Fractional Mod 10
+        DecWord = " Point " & DigitToText(DecTen) & " " & DigitToText(DecUnit)
+    End If
+    NumberToWords = WholeWord & DecWord
+End Function
+
+' To automatically update B1 when A1 changes, paste the following into the worksheet code module (right-click sheet tab > View Code)
+
+Private Sub Worksheet_Change(ByVal Target As Range)
+    If Target.Address = "$A$1" Then
+        Application.EnableEvents = False
+        Target.Offset(0, 1).Value = NumberToWords(Target.Value)
+        Application.EnableEvents = True
+    End If
+End Sub
